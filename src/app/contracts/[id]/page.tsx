@@ -1,0 +1,280 @@
+"use client";
+
+import { useEffect, useState, use } from "react";
+import Link from "next/link";
+
+const statusLabels: Record<string, string> = {
+  draft: "作成中",
+  ready: "送付前",
+  sent: "送付済み",
+  signed: "締結済み",
+};
+
+const statusColors: Record<string, string> = {
+  draft: "bg-gray-100 text-gray-700",
+  ready: "bg-yellow-100 text-yellow-700",
+  sent: "bg-blue-100 text-blue-700",
+  signed: "bg-green-100 text-green-700",
+};
+
+const statusFlow = ["draft", "ready", "sent", "signed"];
+
+export default function ContractDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const [contract, setContract] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  const fetchContract = () => {
+    fetch(`/api/contracts/${id}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setContract(data);
+        setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    fetchContract();
+  }, [id]);
+
+  const handleGenerate = async () => {
+    setGenerating(true);
+    try {
+      const res = await fetch(`/api/contracts/${id}/generate`, { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setContract((prev: any) => ({ ...prev, generated_html: data.html }));
+        setShowPreview(true);
+        fetchContract();
+      } else {
+        alert(data.error);
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleReview = async () => {
+    setReviewing(true);
+    try {
+      const res = await fetch(`/api/contracts/${id}/review`, { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setContract((prev: any) => ({ ...prev, ai_review: data.review }));
+        fetchContract();
+      } else {
+        alert(data.error);
+      }
+    } finally {
+      setReviewing(false);
+    }
+  };
+
+  const handleStatusChange = async (newStatus: string) => {
+    await fetch(`/api/contracts/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    fetchContract();
+  };
+
+  const handleDownloadPdf = () => {
+    window.open(`/api/contracts/${id}/pdf`, "_blank");
+  };
+
+  if (loading) {
+    return <div className="flex items-center justify-center h-64">読み込み中...</div>;
+  }
+
+  if (!contract) {
+    return <div className="text-red-600">契約が見つかりません</div>;
+  }
+
+  const currentStatusIndex = statusFlow.indexOf(contract.status);
+  const nextStatus = statusFlow[currentStatusIndex + 1];
+
+  const formatAmount = (amount: number | null) => {
+    if (!amount) return "-";
+    return `¥${Number(amount).toLocaleString()}`;
+  };
+
+  return (
+    <div>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <Link href="/contracts" className="text-sm text-blue-600 hover:text-blue-800 mb-1 inline-block">
+            ← 契約一覧に戻る
+          </Link>
+          <h1 className="text-2xl font-bold">{contract.title}</h1>
+          <p className="text-slate-500">{contract.customer_name}</p>
+        </div>
+        <span className={`px-4 py-2 rounded-full text-sm font-medium ${statusColors[contract.status] || ""}`}>
+          {statusLabels[contract.status] || contract.status}
+        </span>
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex flex-wrap gap-3 mb-6">
+        <button
+          onClick={handleGenerate}
+          disabled={generating}
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        >
+          {generating ? "生成中..." : "契約書を生成"}
+        </button>
+
+        {contract.generated_html && (
+          <>
+            <button
+              onClick={() => setShowPreview(true)}
+              className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50"
+            >
+              プレビュー
+            </button>
+            <button
+              onClick={handleReview}
+              disabled={reviewing}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+            >
+              {reviewing ? "レビュー中..." : "AIレビュー"}
+            </button>
+            <button
+              onClick={handleDownloadPdf}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            >
+              PDF出力
+            </button>
+          </>
+        )}
+
+        {nextStatus && (
+          <button
+            onClick={() => handleStatusChange(nextStatus)}
+            className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600"
+          >
+            → {statusLabels[nextStatus]}に変更
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Contract info */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 className="text-lg font-semibold mb-4">契約情報</h2>
+            <dl className="grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-sm text-slate-500">契約種別</dt>
+                <dd className="font-medium">{contract.type === "basic" ? "基本契約" : "個別契約"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate-500">金額</dt>
+                <dd className="font-medium font-mono">{formatAmount(contract.amount)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate-500">開始日</dt>
+                <dd className="font-medium">
+                  {contract.start_date ? new Date(contract.start_date).toLocaleDateString("ja-JP") : "-"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate-500">終了日</dt>
+                <dd className="font-medium">
+                  {contract.end_date ? new Date(contract.end_date).toLocaleDateString("ja-JP") : "-"}
+                </dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-sm text-slate-500">支払条件</dt>
+                <dd className="font-medium">{contract.payment_terms || "-"}</dd>
+              </div>
+              {contract.notes && (
+                <div className="col-span-2">
+                  <dt className="text-sm text-slate-500">備考</dt>
+                  <dd className="font-medium whitespace-pre-wrap">{contract.notes}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+
+          {/* AI Review */}
+          {contract.ai_review && (
+            <div className="bg-white rounded-xl shadow-sm border border-purple-200 p-6">
+              <h2 className="text-lg font-semibold mb-4 text-purple-700">AIレビュー結果</h2>
+              <div
+                className="prose prose-sm max-w-none"
+                dangerouslySetInnerHTML={{
+                  __html: contract.ai_review
+                    .replace(/^### (.+)$/gm, '<h3 class="text-base font-semibold mt-4 mb-2">$1</h3>')
+                    .replace(/^## (.+)$/gm, '<h2 class="text-lg font-semibold mt-5 mb-2">$1</h2>')
+                    .replace(/^# (.+)$/gm, '<h1 class="text-xl font-bold mt-6 mb-3">$1</h1>')
+                    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                    .replace(/^- (.+)$/gm, '<li class="ml-4">$1</li>')
+                    .replace(/\n/g, "<br>"),
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* History sidebar */}
+        <div>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 className="text-lg font-semibold mb-4">履歴</h2>
+            <div className="space-y-3">
+              {contract.history && contract.history.length > 0 ? (
+                contract.history.map((h: any) => (
+                  <div key={h.id} className="border-l-2 border-slate-200 pl-3">
+                    <p className="text-sm">{h.details}</p>
+                    <p className="text-xs text-slate-400">
+                      {new Date(h.created_at).toLocaleString("ja-JP")}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-slate-400">履歴がありません</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Preview modal */}
+      {showPreview && contract.generated_html && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b">
+              <h2 className="text-lg font-semibold">契約書プレビュー</h2>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleDownloadPdf}
+                  className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
+                >
+                  PDF出力
+                </button>
+                <button
+                  onClick={() => setShowPreview(false)}
+                  className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50"
+                >
+                  閉じる
+                </button>
+              </div>
+            </div>
+            <div
+              className="flex-1 overflow-auto p-8"
+              dangerouslySetInnerHTML={{ __html: contract.generated_html }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

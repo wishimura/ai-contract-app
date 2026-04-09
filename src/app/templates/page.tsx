@@ -1,0 +1,233 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+interface Template {
+  id: number;
+  name: string;
+  type: string;
+  content: string;
+  version: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export default function TemplatesPage() {
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editForm, setEditForm] = useState({ name: "", content: "" });
+  const [showNew, setShowNew] = useState(false);
+  const [newForm, setNewForm] = useState({ name: "", type: "basic", content: "" });
+
+  const fetchTemplates = () => {
+    fetch("/api/templates")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setTemplates(data);
+      });
+  };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
+
+  const handleSave = async () => {
+    if (!selectedTemplate) return;
+    await fetch(`/api/templates/${selectedTemplate.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editForm),
+    });
+    setEditing(false);
+    fetchTemplates();
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetch("/api/templates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newForm),
+    });
+    setShowNew(false);
+    setNewForm({ name: "", type: "basic", content: "" });
+    fetchTemplates();
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">テンプレート管理</h1>
+        <button
+          onClick={() => setShowNew(true)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+        >
+          + 新規テンプレート
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* List */}
+        <div className="space-y-3">
+          {templates.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => {
+                setSelectedTemplate(t);
+                setEditForm({ name: t.name, content: t.content });
+                setEditing(false);
+              }}
+              className={`w-full text-left p-4 rounded-xl border transition-colors ${
+                selectedTemplate?.id === t.id
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              <p className="font-medium">{t.name}</p>
+              <div className="flex gap-2 mt-1">
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                  {t.type === "basic" ? "基本契約" : "個別契約"}
+                </span>
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                  v{t.version}
+                </span>
+              </div>
+            </button>
+          ))}
+          {templates.length === 0 && (
+            <p className="text-slate-400 text-center py-8">テンプレートがありません</p>
+          )}
+        </div>
+
+        {/* Detail / Editor */}
+        <div className="lg:col-span-2">
+          {selectedTemplate ? (
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  {editing ? (
+                    <input
+                      value={editForm.name}
+                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                      className="text-lg font-semibold px-2 py-1 border border-slate-300 rounded"
+                    />
+                  ) : (
+                    <h2 className="text-lg font-semibold">{selectedTemplate.name}</h2>
+                  )}
+                  <p className="text-sm text-slate-500">
+                    バージョン: {selectedTemplate.version} | 種別:{" "}
+                    {selectedTemplate.type === "basic" ? "基本契約" : "個別契約"}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {editing ? (
+                    <>
+                      <button
+                        onClick={handleSave}
+                        className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+                      >
+                        保存
+                      </button>
+                      <button
+                        onClick={() => setEditing(false)}
+                        className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50"
+                      >
+                        キャンセル
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={() => setEditing(true)}
+                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50"
+                    >
+                      編集
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {editing ? (
+                <textarea
+                  value={editForm.content}
+                  onChange={(e) => setEditForm({ ...editForm, content: e.target.value })}
+                  rows={20}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
+                />
+              ) : (
+                <div className="border border-slate-200 rounded-lg p-4 max-h-[600px] overflow-auto">
+                  <div dangerouslySetInnerHTML={{ __html: selectedTemplate.content }} />
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center text-slate-400">
+              テンプレートを選択してください
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* New template modal */}
+      {showNew && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto">
+            <h2 className="text-lg font-bold mb-4">新規テンプレート作成</h2>
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">テンプレート名 *</label>
+                <input
+                  required
+                  value={newForm.name}
+                  onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">種別 *</label>
+                <select
+                  value={newForm.type}
+                  onChange={(e) => setNewForm({ ...newForm, type: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                >
+                  <option value="basic">基本契約</option>
+                  <option value="individual">個別契約</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  テンプレートHTML *
+                </label>
+                <p className="text-xs text-slate-500 mb-1">
+                  利用可能な変数: {"{{customer_name}}"}, {"{{company_name}}"}, {"{{title}}"}, {"{{amount}}"}, {"{{start_date}}"}, {"{{end_date}}"}, {"{{payment_terms}}"}, {"{{contract_date}}"}, {"{{notes}}"}, {"{{customer_address}}"}
+                </p>
+                <textarea
+                  required
+                  value={newForm.content}
+                  onChange={(e) => setNewForm({ ...newForm, content: e.target.value })}
+                  rows={15}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
+                />
+              </div>
+              <div className="flex gap-3 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowNew(false)}
+                  className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50"
+                >
+                  キャンセル
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  作成
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,101 @@
+import { NextRequest, NextResponse } from 'next/server';
+import mammoth from 'mammoth';
+import { PDFParse } from 'pdf-parse';
+
+export const maxDuration = 30;
+export const runtime = 'nodejs';
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function wrapInTemplate(innerHtml: string): string {
+  return `<div style="font-family: 'Noto Sans JP', sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; line-height: 1.8;">
+${innerHtml}
+</div>`;
+}
+
+function textToHtml(text: string): string {
+  return text
+    .split(/\n\s*\n/)
+    .filter((p) => p.trim())
+    .map((p) => `<p>${escapeHtml(p.trim()).replace(/\n/g, '<br>')}</p>`)
+    .join('\n');
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const formData = await request.formData();
+    const file = formData.get('file');
+
+    if (!file || !(file instanceof File)) {
+      return NextResponse.json({ error: 'ファイルが指定されていません' }, { status: 400 });
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: 'ファイルサイズが大きすぎます (上限10MB)' }, { status: 400 });
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const fileName = file.name.toLowerCase();
+
+    let html = '';
+    let warnings: string[] = [];
+
+    if (fileName.endsWith('.docx')) {
+      const result = await mammoth.convertToHtml(
+        { buffer },
+        {
+          styleMap: [
+            "p[style-name='Heading 1'] => h1",
+            "p[style-name='Heading 2'] => h2",
+            "p[style-name='Heading 3'] => h3",
+            "p[style-name='見出し 1'] => h1",
+            "p[style-name='見出し 2'] => h2",
+            "p[style-name='見出し 3'] => h3",
+          ],
+        }
+      );
+      html = wrapInTemplate(result.value);
+      warnings = result.messages.map((m) => m.message);
+    } else if (fileName.endsWith('.doc')) {
+      return NextResponse.json(
+        { error: '.doc形式は非対応です。Wordで.docxに変換してからアップロードしてください' },
+        { status: 400 }
+      );
+    } else if (fileName.endsWith('.pdf')) {
+      const parser = new PDFParse({ data: new Uint8Array(buffer) });
+      try {
+        const result = await parser.getText();
+        html = wrapInTemplate(textToHtml(result.text));
+      } finally {
+        await parser.destroy();
+      }
+    } else if (fileName.endsWith('.html') || fileName.endsWith('.htm')) {
+      const content = buffer.toString('utf-8');
+      // If it looks like a fragment, keep as-is; if full document, extract body
+      const bodyMatch = content.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      html = bodyMatch ? wrapInTemplate(bodyMatch[1]) : content;
+    } else if (fileName.endsWith('.txt')) {
+      const text = buffer.toString('utf-8');
+      html = wrapInTemplate(textToHtml(text));
+    } else {
+      return NextResponse.json(
+        { error: '対応していないファイル形式です (.docx / .pdf / .html / .txt)' },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ html, fileName: file.name, warnings });
+  } catch (error) {
+    console.error('Template import error:', error);
+    return NextResponse.json(
+      { error: 'ファイルの読み込みに失敗しました: ' + (error instanceof Error ? error.message : String(error)) },
+      { status: 500 }
+    );
+  }
+}

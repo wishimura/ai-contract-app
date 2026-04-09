@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "src/app/api/contracts/[id]/pdf/route.ts": {
+      "memory": 1024,
+      "maxDuration": 60
+    },
+    "src/app/api/templates/import/route.ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    }
+  }
+}

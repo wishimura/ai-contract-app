@@ -1,9 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
-import puppeteer from 'puppeteer';
+import chromium from '@sparticuz/chromium';
+import puppeteer from 'puppeteer-core';
+
+export const maxDuration = 60;
+export const runtime = 'nodejs';
+
+async function getBrowser() {
+  const executablePath =
+    process.env.PUPPETEER_EXECUTABLE_PATH || (await chromium.executablePath());
+
+  return puppeteer.launch({
+    args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
+    executablePath,
+    headless: true,
+  });
+}
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  let browser;
   try {
     const result = await sql`
       SELECT c.*, cu.name as customer_name
@@ -36,10 +52,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       </html>
     `;
 
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
-    });
+    browser = await getBrowser();
     const page = await browser.newPage();
     await page.setContent(fullHtml, { waitUntil: 'networkidle0' });
     const pdfBuffer = await page.pdf({
@@ -48,8 +61,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       printBackground: true,
     });
     await browser.close();
+    browser = undefined;
 
-    // Record download
     await sql`
       INSERT INTO contract_history (contract_id, action, details)
       VALUES (${id}, 'pdf_download', 'PDFをダウンロードしました')
@@ -67,6 +80,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     });
   } catch (error) {
     console.error('Error generating PDF:', error);
+    if (browser) {
+      try { await browser.close(); } catch {}
+    }
     return NextResponse.json({ error: 'PDF生成に失敗しました' }, { status: 500 });
   }
 }

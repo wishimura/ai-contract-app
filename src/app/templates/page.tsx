@@ -19,6 +19,8 @@ export default function TemplatesPage() {
   const [editForm, setEditForm] = useState({ name: "", content: "" });
   const [showNew, setShowNew] = useState(false);
   const [newForm, setNewForm] = useState({ name: "", type: "basic", content: "" });
+  const [importing, setImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
 
   const fetchTemplates = () => {
     fetch("/api/templates")
@@ -52,7 +54,50 @@ export default function TemplatesPage() {
     });
     setShowNew(false);
     setNewForm({ name: "", type: "basic", content: "" });
+    setImportMessage(null);
     fetchTemplates();
+  };
+
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImporting(true);
+    setImportMessage(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/templates/import", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setImportMessage(`エラー: ${data.error}`);
+        return;
+      }
+
+      // Populate form with imported content
+      setNewForm((prev) => ({
+        ...prev,
+        name: prev.name || file.name.replace(/\.(docx|pdf|html|htm|txt)$/i, ""),
+        content: data.html,
+      }));
+
+      setImportMessage(
+        `「${data.fileName}」を読み込みました。必要に応じて編集し、{{変数}}を追加してください。`
+      );
+    } catch (error) {
+      setImportMessage("ファイルの読み込みに失敗しました");
+    } finally {
+      setImporting(false);
+      // Reset file input so same file can be re-uploaded
+      e.target.value = "";
+    }
   };
 
   return (
@@ -173,6 +218,42 @@ export default function TemplatesPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto">
             <h2 className="text-lg font-bold mb-4">新規テンプレート作成</h2>
+
+            {/* File import */}
+            <div className="mb-4 p-4 border border-dashed border-slate-300 rounded-lg bg-slate-50">
+              <p className="text-sm font-medium mb-2">
+                📄 既存のファイルから取り込む（任意）
+              </p>
+              <p className="text-xs text-slate-500 mb-3">
+                Word (.docx) / PDF / HTML / テキスト ファイルを取り込んでテンプレートのベースにできます
+              </p>
+              <label
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer text-sm font-medium ${
+                  importing
+                    ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                    : "bg-white border border-slate-300 hover:bg-slate-100"
+                }`}
+              >
+                {importing ? "読み込み中..." : "ファイルを選択"}
+                <input
+                  type="file"
+                  accept=".docx,.pdf,.html,.htm,.txt"
+                  onChange={handleFileImport}
+                  disabled={importing}
+                  className="hidden"
+                />
+              </label>
+              {importMessage && (
+                <p
+                  className={`mt-2 text-xs ${
+                    importMessage.startsWith("エラー") ? "text-red-600" : "text-green-700"
+                  }`}
+                >
+                  {importMessage}
+                </p>
+              )}
+            </div>
+
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">テンプレート名 *</label>
@@ -212,7 +293,10 @@ export default function TemplatesPage() {
               <div className="flex gap-3 justify-end">
                 <button
                   type="button"
-                  onClick={() => setShowNew(false)}
+                  onClick={() => {
+                    setShowNew(false);
+                    setImportMessage(null);
+                  }}
                   className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50"
                 >
                   キャンセル

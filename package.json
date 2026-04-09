@@ -11,9 +11,10 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.86.1",
     "@neondatabase/serverless": "^1.0.2",
-    "html-pdf-node": "^1.0.8",
+    "@sparticuz/chromium": "^143.0.4",
+    "mammoth": "^1.12.0",
     "next": "16.2.3",
-    "puppeteer": "^24.40.0",
+    "pdf-parse": "^2.4.5",
     "puppeteer-core": "^24.40.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"

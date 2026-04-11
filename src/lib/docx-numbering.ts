@@ -9,13 +9,16 @@ interface LevelDef {
 /**
  * Pre-process a .docx buffer to inject Word auto-numbering as literal text.
  *
- * Word stores numbering definitions in word/numbering.xml separately from
- * paragraph content. Libraries like mammoth only handle simple list numbering
- * and lose complex formats like "第%1条". This function:
- * 1. Parses numbering.xml for format definitions
- * 2. Finds numbered paragraphs in document.xml
- * 3. Injects the formatted number as text into the paragraph
- * 4. Removes numPr so mammoth doesn't double-number
+ * Word stores numbering definitions separately from paragraph content.
+ * Numbering can be applied via:
+ * 1. Direct numPr in the paragraph's pPr
+ * 2. Through a paragraph style defined in styles.xml
+ *
+ * This function handles both cases by:
+ * 1. Parsing numbering.xml for format definitions
+ * 2. Parsing styles.xml for style-based numbering
+ * 3. Injecting formatted numbers as text into paragraphs
+ * 4. Removing numPr so mammoth doesn't double-number
  */
 export async function preprocessDocxNumbering(buffer: Buffer): Promise<Buffer> {
   const zip = await JSZip.loadAsync(buffer);
@@ -30,20 +33,64 @@ export async function preprocessDocxNumbering(buffer: Buffer): Promise<Buffer> {
   const lookup = buildNumberingLookup(numXml);
   if (lookup.size === 0) return buffer;
 
+  // Parse styles.xml for style-based numbering (e.g. heading styles with 第1条)
+  const stylesFile = zip.file('word/styles.xml');
+  const styleNumbering = new Map<string, { numId: string; ilvl: string }>();
+  if (stylesFile) {
+    const stylesXml = await stylesFile.async('string');
+    const styleRegex =
+      /<w:style\s[^>]*w:styleId="([^"]+)"[^>]*>([\s\S]*?)<\/w:style>/g;
+    let sm;
+    while ((sm = styleRegex.exec(stylesXml)) !== null) {
+      const styleId = sm[1];
+      const body = sm[2];
+      const numIdMatch = body.match(/<w:numId\s+w:val="(\d+)"/);
+      const ilvlMatch = body.match(/<w:ilvl\s+w:val="(\d+)"/);
+      if (numIdMatch && numIdMatch[1] !== '0') {
+        styleNumbering.set(styleId, {
+          numId: numIdMatch[1],
+          ilvl: ilvlMatch?.[1] || '0',
+        });
+      }
+    }
+  }
+
   const counters = new Map<string, number>();
   let modified = false;
 
   const newDocXml = docXml.replace(
     /<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,
     (para) => {
-      const numIdMatch = para.match(/<w:numId\s+w:val="(\d+)"/);
-      if (!numIdMatch) return para;
+      // 1. Check for direct numPr in the paragraph
+      let numId: string | null = null;
+      let ilvl: string = '0';
+      let hasDirectNumPr = false;
 
-      const numId = numIdMatch[1];
-      if (numId === '0') return para;
+      const directNumIdMatch = para.match(
+        /<w:numPr>[\s\S]*?<w:numId\s+w:val="(\d+)"[\s\S]*?<\/w:numPr>/
+      );
+      if (directNumIdMatch) {
+        numId = directNumIdMatch[1];
+        const directIlvlMatch = para.match(
+          /<w:numPr>[\s\S]*?<w:ilvl\s+w:val="(\d+)"[\s\S]*?<\/w:numPr>/
+        );
+        ilvl = directIlvlMatch?.[1] || '0';
+        hasDirectNumPr = true;
+      }
 
-      const ilvlMatch = para.match(/<w:ilvl\s+w:val="(\d+)"/);
-      const ilvl = ilvlMatch?.[1] || '0';
+      // 2. If no direct numPr, check paragraph style for numbering
+      if (!numId || numId === '0') {
+        const pStyleMatch = para.match(/<w:pStyle\s+w:val="([^"]+)"/);
+        if (pStyleMatch) {
+          const styleNum = styleNumbering.get(pStyleMatch[1]);
+          if (styleNum) {
+            numId = styleNum.numId;
+            ilvl = styleNum.ilvl;
+          }
+        }
+      }
+
+      if (!numId || numId === '0') return para;
 
       const key = `${numId}-${ilvl}`;
       const def = lookup.get(key);
@@ -55,7 +102,6 @@ export async function preprocessDocxNumbering(buffer: Buffer): Promise<Buffer> {
 
       // Format the number text
       const formatted = formatLvlText(def.lvlText, count, def.numFmt, counters, numId);
-      // Use full-width space after number for Japanese docs
       const text = escapeXml(formatted);
 
       modified = true;
@@ -63,8 +109,11 @@ export async function preprocessDocxNumbering(buffer: Buffer): Promise<Buffer> {
       // Build a run element with the number text
       const run = `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`;
 
-      // Remove numPr to prevent mammoth from creating <ol>/<li>
-      let result = para.replace(/<w:numPr>[\s\S]*?<\/w:numPr>/, '');
+      // Remove direct numPr if present to prevent mammoth from creating <ol>/<li>
+      let result = para;
+      if (hasDirectNumPr) {
+        result = result.replace(/<w:numPr>[\s\S]*?<\/w:numPr>/, '');
+      }
 
       // Insert run after </w:pPr> or at the start of paragraph content
       if (result.includes('</w:pPr>')) {
@@ -84,7 +133,6 @@ export async function preprocessDocxNumbering(buffer: Buffer): Promise<Buffer> {
 }
 
 function buildNumberingLookup(numXml: string): Map<string, LevelDef> {
-  // Parse abstractNum definitions
   const abstractNums = new Map<string, Map<string, LevelDef>>();
 
   const abstractRegex =
@@ -107,7 +155,6 @@ function buildNumberingLookup(numXml: string): Map<string, LevelDef> {
     abstractNums.set(m[1], levels);
   }
 
-  // Map numId → abstractNumId, with optional startOverride
   const result = new Map<string, LevelDef>();
   const numRegex =
     /<w:num\s[^>]*w:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/g;
@@ -123,7 +170,6 @@ function buildNumberingLookup(numXml: string): Map<string, LevelDef> {
     if (!levels) continue;
 
     for (const [ilvl, def] of levels) {
-      // Check for startOverride
       const overrideRegex = new RegExp(
         `<w:lvlOverride\\s[^>]*w:ilvl="${ilvl}"[^>]*>[\\s\\S]*?<w:startOverride\\s[^>]*w:val="(\\d+)"[\\s\\S]*?<\\/w:lvlOverride>`
       );
@@ -146,7 +192,7 @@ function formatLvlText(
   numId: string
 ): string {
   return lvlText.replace(/%(\d+)/g, (_, lvlStr) => {
-    const lvl = parseInt(lvlStr) - 1; // %1 = level 0
+    const lvl = parseInt(lvlStr) - 1;
     const key = `${numId}-${lvl}`;
     const num = counters.get(key) ?? currentNum;
     return formatNumber(num, numFmt);

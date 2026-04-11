@@ -37,3 +37,23 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: 'テンプレートの更新に失敗しました' }, { status: 500 });
   }
 }
+
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  try {
+    // Check if any contracts reference this template
+    const contracts = await sql`SELECT COUNT(*) as count FROM contracts WHERE template_id = ${id}`;
+    if (Number(contracts[0].count) > 0) {
+      return NextResponse.json(
+        { error: 'このテンプレートは契約で使用されているため削除できません' },
+        { status: 400 }
+      );
+    }
+
+    await sql`DELETE FROM templates WHERE id = ${id}`;
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting template:', error);
+    return NextResponse.json({ error: 'テンプレートの削除に失敗しました' }, { status: 500 });
+  }
+}

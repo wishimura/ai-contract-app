@@ -36,12 +36,31 @@ export default function TemplatesPage() {
 
   const handleSave = async () => {
     if (!selectedTemplate) return;
-    await fetch(`/api/templates/${selectedTemplate.id}`, {
+    const res = await fetch(`/api/templates/${selectedTemplate.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(editForm),
     });
+    if (res.ok) {
+      const updated = await res.json();
+      setSelectedTemplate(updated);
+    }
     setEditing(false);
+    fetchTemplates();
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("このテンプレートを削除しますか？")) return;
+    const res = await fetch(`/api/templates/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json();
+      alert(data.error || "削除に失敗しました");
+      return;
+    }
+    if (selectedTemplate?.id === id) {
+      setSelectedTemplate(null);
+      setEditing(false);
+    }
     fetchTemplates();
   };
 
@@ -116,29 +135,51 @@ export default function TemplatesPage() {
         {/* List */}
         <div className="space-y-3">
           {templates.map((t) => (
-            <button
+            <div
               key={t.id}
-              onClick={() => {
-                setSelectedTemplate(t);
-                setEditForm({ name: t.name, content: t.content });
-                setEditing(false);
-              }}
-              className={`w-full text-left p-4 rounded-xl border transition-colors ${
+              className={`p-4 rounded-xl border transition-colors ${
                 selectedTemplate?.id === t.id
                   ? "border-blue-500 bg-blue-50"
                   : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
-              <p className="font-medium">{t.name}</p>
-              <div className="flex gap-2 mt-1">
-                <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                  {t.type === "basic" ? "基本契約" : "個別契約"}
-                </span>
-                <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                  v{t.version}
-                </span>
+              <button
+                onClick={() => {
+                  setSelectedTemplate(t);
+                  setEditForm({ name: t.name, content: t.content });
+                  setEditing(false);
+                }}
+                className="w-full text-left"
+              >
+                <p className="font-medium">{t.name}</p>
+                <div className="flex gap-2 mt-1">
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    {t.type === "basic" ? "基本契約" : "個別契約"}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    v{t.version}
+                  </span>
+                </div>
+              </button>
+              <div className="flex gap-3 mt-2 pt-2 border-t border-slate-100">
+                <button
+                  onClick={() => {
+                    setSelectedTemplate(t);
+                    setEditForm({ name: t.name, content: t.content });
+                    setEditing(true);
+                  }}
+                  className="text-blue-600 text-sm font-medium"
+                >
+                  編集
+                </button>
+                <button
+                  onClick={() => handleDelete(t.id)}
+                  className="text-red-600 text-sm font-medium"
+                >
+                  削除
+                </button>
               </div>
-            </button>
+            </div>
           ))}
           {templates.length === 0 && (
             <p className="text-slate-400 text-center py-8">テンプレートがありません</p>

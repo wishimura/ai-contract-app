@@ -15,6 +15,12 @@ function escapeHtml(text: string): string {
 function wrapInTemplate(innerHtml: string): string {
   return `<div style="font-family: 'Noto Sans JP', sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; line-height: 1.8;">
 <style>
+  p { margin: 0.3em 0; }
+  p:empty { min-height: 1em; }
+  h1, h2, h3 { margin: 1.2em 0 0.4em 0; font-weight: bold; }
+  h1 { font-size: 1.4em; }
+  h2 { font-size: 1.2em; }
+  h3 { font-size: 1.1em; }
   ol { list-style-type: decimal; padding-left: 2em; margin: 0.5em 0; }
   ul { list-style-type: disc; padding-left: 2em; margin: 0.5em 0; }
   li { margin: 0.2em 0; }

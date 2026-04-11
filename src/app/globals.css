@@ -19,3 +19,23 @@ body {
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Restore list styles inside contract/template HTML content */
+[dangerouslySetInnerHTML] ol,
+div ol {
+  list-style-type: decimal;
+  padding-left: 2em;
+  margin: 0.5em 0;
+}
+
+[dangerouslySetInnerHTML] ul,
+div ul {
+  list-style-type: disc;
+  padding-left: 2em;
+  margin: 0.5em 0;
+}
+
+[dangerouslySetInnerHTML] li,
+div li {
+  margin: 0.2em 0;
+}

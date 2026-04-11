@@ -13,6 +13,11 @@ function escapeHtml(text: string): string {
 
 function wrapInTemplate(innerHtml: string): string {
   return `<div style="font-family: 'Noto Sans JP', sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; line-height: 1.8;">
+<style>
+  ol { list-style-type: decimal; padding-left: 2em; margin: 0.5em 0; }
+  ul { list-style-type: disc; padding-left: 2em; margin: 0.5em 0; }
+  li { margin: 0.2em 0; }
+</style>
 ${innerHtml}
 </div>`;
 }
@@ -50,12 +55,24 @@ export async function POST(request: NextRequest) {
         { buffer },
         {
           styleMap: [
-            "p[style-name='Heading 1'] => h1",
-            "p[style-name='Heading 2'] => h2",
-            "p[style-name='Heading 3'] => h3",
-            "p[style-name='見出し 1'] => h1",
-            "p[style-name='見出し 2'] => h2",
-            "p[style-name='見出し 3'] => h3",
+            // Headings (English)
+            "p[style-name='Heading 1'] => h1:fresh",
+            "p[style-name='Heading 2'] => h2:fresh",
+            "p[style-name='Heading 3'] => h3:fresh",
+            // Headings (Japanese)
+            "p[style-name='見出し 1'] => h1:fresh",
+            "p[style-name='見出し 2'] => h2:fresh",
+            "p[style-name='見出し 3'] => h3:fresh",
+            // Numbered lists
+            "p[style-name='List Number'] => ol > li:fresh",
+            "p[style-name='List Number 2'] => ol > li:fresh",
+            "p[style-name='List Number 3'] => ol > li:fresh",
+            "p[style-name='箇条書き番号'] => ol > li:fresh",
+            // Bullet lists
+            "p[style-name='List Bullet'] => ul > li:fresh",
+            "p[style-name='List Bullet 2'] => ul > li:fresh",
+            "p[style-name='List Bullet 3'] => ul > li:fresh",
+            "p[style-name='箇条書き'] => ul > li:fresh",
           ],
         }
       );
@@ -67,7 +84,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     } else if (fileName.endsWith('.pdf')) {
-      // unpdf: serverless-friendly PDF text extraction (no native binaries)
       const { extractText, getDocumentProxy } = await import('unpdf');
       const pdf = await getDocumentProxy(new Uint8Array(buffer));
       const { text } = await extractText(pdf, { mergePages: true });

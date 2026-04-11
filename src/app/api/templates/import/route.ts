@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import mammoth from 'mammoth';
+import { preprocessDocxNumbering } from '@/lib/docx-numbering';
 
 export const maxDuration = 30;
 export const runtime = 'nodejs';
@@ -51,8 +52,10 @@ export async function POST(request: NextRequest) {
     let warnings: string[] = [];
 
     if (fileName.endsWith('.docx')) {
+      // Pre-process: inject Word auto-numbering (e.g. 第1条) as literal text
+      const processedBuffer = await preprocessDocxNumbering(buffer);
       const result = await mammoth.convertToHtml(
-        { buffer },
+        { buffer: processedBuffer },
         {
           styleMap: [
             // Headings (English)

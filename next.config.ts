@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
     "@sparticuz/chromium",
     "puppeteer-core",
     "mammoth",
-    "pdf-parse",
   ],
 };
 

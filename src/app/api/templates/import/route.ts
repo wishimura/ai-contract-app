@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import mammoth from 'mammoth';
-import { PDFParse } from 'pdf-parse';
 
 export const maxDuration = 30;
 export const runtime = 'nodejs';
@@ -68,16 +67,13 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     } else if (fileName.endsWith('.pdf')) {
-      const parser = new PDFParse({ data: new Uint8Array(buffer) });
-      try {
-        const result = await parser.getText();
-        html = wrapInTemplate(textToHtml(result.text));
-      } finally {
-        await parser.destroy();
-      }
+      // unpdf: serverless-friendly PDF text extraction (no native binaries)
+      const { extractText, getDocumentProxy } = await import('unpdf');
+      const pdf = await getDocumentProxy(new Uint8Array(buffer));
+      const { text } = await extractText(pdf, { mergePages: true });
+      html = wrapInTemplate(textToHtml(text));
     } else if (fileName.endsWith('.html') || fileName.endsWith('.htm')) {
       const content = buffer.toString('utf-8');
-      // If it looks like a fragment, keep as-is; if full document, extract body
       const bodyMatch = content.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
       html = bodyMatch ? wrapInTemplate(bodyMatch[1]) : content;
     } else if (fileName.endsWith('.txt')) {

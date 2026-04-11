@@ -78,12 +78,12 @@ export default function NewContractPage() {
   };
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold mb-6">新規契約作成</h1>
+    <div className="max-w-2xl mx-auto md:mx-0">
+      <h1 className="text-xl md:text-2xl font-bold mb-4 md:mb-6">新規契約作成</h1>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5"
+        className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 space-y-4 md:space-y-5"
       >
         <div>
           <label className="block text-sm font-medium mb-1">顧客 *</label>
@@ -161,7 +161,7 @@ export default function NewContractPage() {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div>
           <div>
             <label className="block text-sm font-medium mb-1">金額（円）</label>
             <input
@@ -174,7 +174,7 @@ export default function NewContractPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">開始日</label>
             <input

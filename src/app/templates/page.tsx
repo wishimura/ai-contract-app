@@ -102,13 +102,13 @@ export default function TemplatesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">テンプレート管理</h1>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <h1 className="text-xl md:text-2xl font-bold">テンプレート管理</h1>
         <button
           onClick={() => setShowNew(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
         >
-          + 新規テンプレート
+          + 新規テンプレ
         </button>
       </div>
 
@@ -148,8 +148,8 @@ export default function TemplatesPage() {
         {/* Detail / Editor */}
         <div className="lg:col-span-2">
           {selectedTemplate ? (
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-              <div className="flex items-center justify-between mb-4">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6">
+              <div className="flex items-start sm:items-center justify-between gap-2 mb-4">
                 <div>
                   {editing ? (
                     <input
@@ -215,8 +215,8 @@ export default function TemplatesPage() {
 
       {/* New template modal */}
       {showNew && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50 md:p-4">
+          <div className="bg-white rounded-t-2xl md:rounded-xl p-4 md:p-6 w-full md:max-w-2xl max-h-[90vh] overflow-auto">
             <h2 className="text-lg font-bold mb-4">新規テンプレート作成</h2>
 
             {/* File import */}

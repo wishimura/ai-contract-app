@@ -49,29 +49,29 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">ダッシュボード</h1>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <h1 className="text-xl md:text-2xl font-bold">ダッシュボード</h1>
         <Link
           href="/contracts/new"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700 transition-colors"
         >
-          + 新規契約作成
+          + 新規契約
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-          <p className="text-sm text-slate-500">顧客数</p>
-          <p className="text-3xl font-bold mt-1">{stats?.totalCustomers ?? "-"}</p>
+      <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-4 mb-6 md:mb-8">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 md:p-5">
+          <p className="text-xs md:text-sm text-slate-500">顧客数</p>
+          <p className="text-2xl md:text-3xl font-bold mt-1">{stats?.totalCustomers ?? "-"}</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-          <p className="text-sm text-slate-500">契約総数</p>
-          <p className="text-3xl font-bold mt-1">{stats?.totalContracts ?? "-"}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 md:p-5">
+          <p className="text-xs md:text-sm text-slate-500">契約総数</p>
+          <p className="text-2xl md:text-3xl font-bold mt-1">{stats?.totalContracts ?? "-"}</p>
         </div>
         {stats?.byStatus.map((s) => (
-          <div key={s.status} className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-            <p className="text-sm text-slate-500">{statusLabels[s.status]}</p>
-            <p className="text-3xl font-bold mt-1">{s.count}</p>
+          <div key={s.status} className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 md:p-5">
+            <p className="text-xs md:text-sm text-slate-500">{statusLabels[s.status]}</p>
+            <p className="text-2xl md:text-3xl font-bold mt-1">{s.count}</p>
           </div>
         ))}
       </div>

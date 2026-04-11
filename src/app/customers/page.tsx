@@ -73,15 +73,15 @@ export default function CustomersPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">顧客管理</h1>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <h1 className="text-xl md:text-2xl font-bold">顧客管理</h1>
         <button
           onClick={() => {
             setShowForm(true);
             setEditingId(null);
             setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate" });
           }}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
         >
           + 顧客追加
         </button>
@@ -94,14 +94,14 @@ export default function CustomersPage() {
           placeholder="顧客名・メールで検索..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full max-w-md px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full md:max-w-md px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
       {/* Form modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-lg">
+        <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50">
+          <div className="bg-white rounded-t-2xl md:rounded-xl p-6 w-full md:max-w-lg max-h-[85vh] overflow-auto">
             <h2 className="text-lg font-bold mb-4">
               {editingId ? "顧客編集" : "顧客追加"}
             </h2>
@@ -172,8 +172,40 @@ export default function CustomersPage() {
         </div>
       )}
 
-      {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      {/* Mobile: Card layout */}
+      <div className="md:hidden space-y-3">
+        {customers.length === 0 ? (
+          <p className="text-center text-slate-400 py-8">顧客がまだ登録されていません</p>
+        ) : (
+          customers.map((c) => (
+            <div key={c.id} className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-medium">{c.name}</p>
+                  {c.contact_person && (
+                    <p className="text-sm text-slate-500 mt-0.5">{c.contact_person}</p>
+                  )}
+                </div>
+                <span className={`px-2 py-0.5 rounded text-xs shrink-0 ${c.customer_type === "corporate" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"}`}>
+                  {c.customer_type === "corporate" ? "法人" : "個人"}
+                </span>
+              </div>
+              {c.email && <p className="text-sm text-slate-500 mt-2 truncate">{c.email}</p>}
+              <div className="flex gap-4 mt-3 pt-3 border-t border-slate-100">
+                <button onClick={() => startEdit(c)} className="text-blue-600 text-sm font-medium">
+                  編集
+                </button>
+                <button onClick={() => handleDelete(c.id)} className="text-red-600 text-sm font-medium">
+                  削除
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop: Table */}
+      <div className="hidden md:block bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>

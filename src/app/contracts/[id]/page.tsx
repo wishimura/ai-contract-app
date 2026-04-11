@@ -109,25 +109,25 @@ export default function ContractDetailPage({
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex items-start justify-between gap-3 mb-4 md:mb-6">
+        <div className="min-w-0">
           <Link href="/contracts" className="text-sm text-blue-600 hover:text-blue-800 mb-1 inline-block">
             ← 契約一覧に戻る
           </Link>
-          <h1 className="text-2xl font-bold">{contract.title}</h1>
-          <p className="text-slate-500">{contract.customer_name}</p>
+          <h1 className="text-xl md:text-2xl font-bold truncate">{contract.title}</h1>
+          <p className="text-slate-500 text-sm md:text-base">{contract.customer_name}</p>
         </div>
-        <span className={`px-4 py-2 rounded-full text-sm font-medium ${statusColors[contract.status] || ""}`}>
+        <span className={`px-3 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-medium shrink-0 ${statusColors[contract.status] || ""}`}>
           {statusLabels[contract.status] || contract.status}
         </span>
       </div>
 
       {/* Action buttons */}
-      <div className="flex flex-wrap gap-3 mb-6">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 mb-4 md:mb-6">
         <button
           onClick={handleGenerate}
           disabled={generating}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="px-3 py-2 text-sm md:px-4 md:text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
           {generating ? "生成中..." : "契約書を生成"}
         </button>
@@ -136,20 +136,20 @@ export default function ContractDetailPage({
           <>
             <button
               onClick={() => setShowPreview(true)}
-              className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="px-3 py-2 text-sm md:px-4 md:text-base border border-slate-300 rounded-lg hover:bg-slate-50"
             >
               プレビュー
             </button>
             <button
               onClick={handleReview}
               disabled={reviewing}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+              className="px-3 py-2 text-sm md:px-4 md:text-base bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
             >
               {reviewing ? "レビュー中..." : "AIレビュー"}
             </button>
             <button
               onClick={handleDownloadPdf}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+              className="px-3 py-2 text-sm md:px-4 md:text-base bg-green-600 text-white rounded-lg hover:bg-green-700"
             >
               PDF出力
             </button>
@@ -159,7 +159,7 @@ export default function ContractDetailPage({
         {nextStatus && (
           <button
             onClick={() => handleStatusChange(nextStatus)}
-            className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600"
+            className="col-span-2 sm:col-span-1 px-3 py-2 text-sm md:px-4 md:text-base bg-amber-500 text-white rounded-lg hover:bg-amber-600"
           >
             → {statusLabels[nextStatus]}に変更
           </button>
@@ -169,9 +169,9 @@ export default function ContractDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Contract info */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6">
             <h2 className="text-lg font-semibold mb-4">契約情報</h2>
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               <div>
                 <dt className="text-sm text-slate-500">契約種別</dt>
                 <dd className="font-medium">{contract.type === "basic" ? "基本契約" : "個別契約"}</dd>
@@ -249,16 +249,16 @@ export default function ContractDetailPage({
 
       {/* Preview modal */}
       {showPreview && contract.generated_html && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b">
-              <h2 className="text-lg font-semibold">契約書プレビュー</h2>
+        <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50 md:p-4">
+          <div className="bg-white rounded-t-2xl md:rounded-xl w-full md:max-w-4xl h-[95vh] md:max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-3 md:p-4 border-b shrink-0">
+              <h2 className="text-base md:text-lg font-semibold">契約書プレビュー</h2>
               <div className="flex gap-2">
                 <button
                   onClick={handleDownloadPdf}
                   className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
                 >
-                  PDF出力
+                  PDF
                 </button>
                 <button
                   onClick={() => setShowPreview(false)}
@@ -269,7 +269,7 @@ export default function ContractDetailPage({
               </div>
             </div>
             <div
-              className="flex-1 overflow-auto p-8"
+              className="flex-1 overflow-auto p-4 md:p-8"
               dangerouslySetInnerHTML={{ __html: contract.generated_html }}
             />
           </div>

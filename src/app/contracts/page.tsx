@@ -40,24 +40,24 @@ export default function ContractsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">契約一覧</h1>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <h1 className="text-xl md:text-2xl font-bold">契約一覧</h1>
         <Link
           href="/contracts/new"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
         >
-          + 新規契約作成
+          + 新規契約
         </Link>
       </div>
 
       {/* Filters */}
-      <div className="flex gap-4 mb-4">
+      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-4">
         <input
           type="text"
           placeholder="案件名で検索..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 max-w-md px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 md:max-w-md px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <select
           value={statusFilter}
@@ -72,8 +72,44 @@ export default function ContractsPage() {
         </select>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      {/* Mobile: Card layout */}
+      <div className="md:hidden space-y-3">
+        {contracts.length === 0 ? (
+          <p className="text-center text-slate-400 py-8">契約がありません</p>
+        ) : (
+          contracts.map((c) => (
+            <Link
+              key={c.id}
+              href={`/contracts/${c.id}`}
+              className="block bg-white rounded-xl shadow-sm border border-slate-200 p-4 active:bg-slate-50"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium text-blue-600 truncate">{c.title}</p>
+                  <p className="text-sm text-slate-500 mt-0.5">{c.customer_name}</p>
+                </div>
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-medium shrink-0 ${statusColors[c.status] || ""}`}
+                >
+                  {statusLabels[c.status] || c.status}
+                </span>
+              </div>
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-sm">
+                <span className="text-slate-500">
+                  {c.type === "basic" ? "基本契約" : "個別契約"}
+                </span>
+                <span className="font-mono">{formatAmount(c.amount)}</span>
+                <span className="text-slate-400">
+                  {new Date(c.created_at).toLocaleDateString("ja-JP")}
+                </span>
+              </div>
+            </Link>
+          ))
+        )}
+      </div>
+
+      {/* Desktop: Table */}
+      <div className="hidden md:block bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>

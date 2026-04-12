@@ -38,16 +38,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ error: '先に契約書を生成してください' }, { status: 400 });
     }
 
+    // Load Japanese font from Google Fonts (serverless chromium has no Japanese fonts)
     const fullHtml = `<!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
   <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
-      margin: 0;
-      padding: 0;
-    }
+    * { font-family: 'Noto Sans JP', sans-serif; }
+    body { margin: 0; padding: 0; }
   </style>
 </head>
 <body>${contract.generated_html}</body>
@@ -55,7 +56,18 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
     browser = await getBrowser();
     const page = await browser.newPage();
-    await page.setContent(fullHtml, { waitUntil: 'domcontentloaded', timeout: 30000 });
+
+    // Load with networkidle0 so Google Fonts CSS finishes downloading
+    await page.setContent(fullHtml, {
+      waitUntil: 'networkidle0',
+      timeout: 45000,
+    });
+
+    // Explicitly wait for all web fonts to be loaded
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
     const pdfBuffer = await page.pdf({
       format: 'A4',
       margin: { top: '20mm', right: '15mm', bottom: '20mm', left: '15mm' },

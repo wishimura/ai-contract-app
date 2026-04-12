@@ -15,6 +15,11 @@ body {
   color: var(--foreground);
 }
 
+/* iPhone safe area for bottom nav */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* TipTap rich text editor content styles */
 .tiptap-editor {
   font-size: 14px;
@@ -58,37 +63,38 @@ body {
   font-style: italic;
 }
 
-/* iPhone safe area for bottom nav */
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-/* Restore paragraph/list styles inside contract/template HTML content */
-div p {
+/* Contract/template rendered HTML content (preview areas) */
+.rendered-html p {
   margin: 0.3em 0;
 }
-
-div p:empty {
+.rendered-html p:empty {
   min-height: 1em;
 }
-
-div h1, div h2, div h3 {
+.rendered-html h1,
+.rendered-html h2,
+.rendered-html h3 {
   margin: 1.2em 0 0.4em 0;
   font-weight: bold;
 }
-
-div ol {
+.rendered-html h1 {
+  font-size: 1.4em;
+}
+.rendered-html h2 {
+  font-size: 1.2em;
+}
+.rendered-html h3 {
+  font-size: 1.1em;
+}
+.rendered-html ol {
   list-style-type: decimal;
   padding-left: 2em;
   margin: 0.5em 0;
 }
-
-div ul {
+.rendered-html ul {
   list-style-type: disc;
   padding-left: 2em;
   margin: 0.5em 0;
 }
-
-div li {
+.rendered-html li {
   margin: 0.2em 0;
 }

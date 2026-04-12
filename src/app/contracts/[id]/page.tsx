@@ -451,7 +451,7 @@ export default function ContractDetailPage({
               </div>
             </div>
             <div
-              className="flex-1 overflow-auto p-4 md:p-8"
+              className="rendered-html flex-1 overflow-auto p-4 md:p-8"
               dangerouslySetInnerHTML={{ __html: contract.generated_html }}
             />
           </div>

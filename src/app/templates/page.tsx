@@ -338,6 +338,7 @@ export default function TemplatesPage() {
                   )}
                   <div className="border border-slate-200 rounded-lg p-4 max-h-[600px] overflow-auto">
                     <div
+                      className="rendered-html"
                       dangerouslySetInnerHTML={{
                         __html: previewMode
                           ? applyPreview(selectedTemplate.content)

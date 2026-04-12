@@ -1,6 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const AVAILABLE_VARIABLES = [
+  { key: "customer_name", label: "顧客名" },
+  { key: "customer_address", label: "顧客住所" },
+  { key: "company_name", label: "自社名" },
+  { key: "title", label: "案件名" },
+  { key: "amount", label: "金額" },
+  { key: "start_date", label: "開始日" },
+  { key: "end_date", label: "終了日" },
+  { key: "payment_terms", label: "支払条件" },
+  { key: "contract_date", label: "契約日" },
+  { key: "notes", label: "特記事項" },
+];
 
 interface Template {
   id: number;
@@ -23,6 +36,34 @@ export default function TemplatesPage() {
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const newTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const insertVariable = (
+    target: "edit" | "new",
+    variableKey: string
+  ) => {
+    const tag = `{{${variableKey}}}`;
+    const textarea = target === "edit" ? editTextareaRef.current : newTextareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const current = target === "edit" ? editForm.content : newForm.content;
+    const newContent = current.slice(0, start) + tag + current.slice(end);
+
+    if (target === "edit") {
+      setEditForm({ ...editForm, content: newContent });
+    } else {
+      setNewForm({ ...newForm, content: newContent });
+    }
+
+    // Restore focus and cursor position after React re-renders
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + tag.length, start + tag.length);
+    }, 0);
+  };
 
   const sampleVariables: Record<string, string> = {
     "{{customer_name}}": "株式会社サンプル",
@@ -264,12 +305,33 @@ export default function TemplatesPage() {
               </div>
 
               {editing ? (
-                <textarea
-                  value={editForm.content}
-                  onChange={(e) => setEditForm({ ...editForm, content: e.target.value })}
-                  rows={20}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
-                />
+                <>
+                  <div className="mb-2">
+                    <p className="text-xs text-slate-500 mb-1">
+                      変数を挿入（カーソル位置に）:
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {AVAILABLE_VARIABLES.map((v) => (
+                        <button
+                          key={v.key}
+                          type="button"
+                          onClick={() => insertVariable("edit", v.key)}
+                          className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-blue-100 border border-slate-200 rounded"
+                          title={`{{${v.key}}}`}
+                        >
+                          + {v.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <textarea
+                    ref={editTextareaRef}
+                    value={editForm.content}
+                    onChange={(e) => setEditForm({ ...editForm, content: e.target.value })}
+                    rows={20}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
+                  />
+                </>
               ) : (
                 <>
                   <div className="flex gap-2 mb-3">
@@ -378,9 +440,23 @@ export default function TemplatesPage() {
                   テンプレートHTML *
                 </label>
                 <p className="text-xs text-slate-500 mb-1">
-                  利用可能な変数: {"{{customer_name}}"}, {"{{company_name}}"}, {"{{title}}"}, {"{{amount}}"}, {"{{start_date}}"}, {"{{end_date}}"}, {"{{payment_terms}}"}, {"{{contract_date}}"}, {"{{notes}}"}, {"{{customer_address}}"}
+                  変数を挿入（カーソル位置に）:
                 </p>
+                <div className="flex flex-wrap gap-1 mb-2">
+                  {AVAILABLE_VARIABLES.map((v) => (
+                    <button
+                      key={v.key}
+                      type="button"
+                      onClick={() => insertVariable("new", v.key)}
+                      className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-blue-100 border border-slate-200 rounded"
+                      title={`{{${v.key}}}`}
+                    >
+                      + {v.label}
+                    </button>
+                  ))}
+                </div>
                 <textarea
+                  ref={newTextareaRef}
                   required
                   value={newForm.content}
                   onChange={(e) => setNewForm({ ...newForm, content: e.target.value })}

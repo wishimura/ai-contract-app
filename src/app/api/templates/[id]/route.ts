@@ -41,15 +41,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    // Check if any contracts reference this template
-    const contracts = await sql`SELECT COUNT(*) as count FROM contracts WHERE template_id = ${id}`;
-    if (Number(contracts[0].count) > 0) {
-      return NextResponse.json(
-        { error: 'このテンプレートは契約で使用されているため削除できません' },
-        { status: 400 }
-      );
-    }
-
+    // Contracts keep their generated_html, so we just detach the template reference
+    await sql`UPDATE contracts SET template_id = NULL WHERE template_id = ${id}`;
     await sql`DELETE FROM templates WHERE id = ${id}`;
     return NextResponse.json({ success: true });
   } catch (error) {

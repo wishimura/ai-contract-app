@@ -38,23 +38,24 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ error: '先に契約書を生成してください' }, { status: 400 });
     }
 
-    const fullHtml = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
-          body { font-family: 'Noto Sans JP', sans-serif; margin: 0; padding: 0; }
-        </style>
-      </head>
-      <body>${contract.generated_html}</body>
-      </html>
-    `;
+    const fullHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>${contract.generated_html}</body>
+</html>`;
 
     browser = await getBrowser();
     const page = await browser.newPage();
-    await page.setContent(fullHtml, { waitUntil: 'networkidle0' });
+    await page.setContent(fullHtml, { waitUntil: 'domcontentloaded', timeout: 30000 });
     const pdfBuffer = await page.pdf({
       format: 'A4',
       margin: { top: '20mm', right: '15mm', bottom: '20mm', left: '15mm' },
@@ -83,6 +84,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (browser) {
       try { await browser.close(); } catch {}
     }
-    return NextResponse.json({ error: 'PDF生成に失敗しました' }, { status: 500 });
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json(
+      { error: `PDF生成に失敗しました: ${message}` },
+      { status: 500 }
+    );
   }
 }

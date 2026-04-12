@@ -181,10 +181,10 @@ export default function TemplatesPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-xl md:text-2xl font-bold">テンプレート管理</h1>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">テンプレート管理</h1>
         <button
           onClick={() => setShowNew(true)}
-          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
+          className="bg-slate-900 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-slate-800"
         >
           + 新規テンプレ
         </button>
@@ -198,7 +198,7 @@ export default function TemplatesPage() {
               key={t.id}
               className={`p-4 rounded-xl border transition-colors ${
                 selectedTemplate?.id === t.id
-                  ? "border-blue-500 bg-blue-50"
+                  ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900"
                   : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
@@ -227,7 +227,7 @@ export default function TemplatesPage() {
                     setEditForm({ name: t.name, content: t.content });
                     setEditing(true);
                   }}
-                  className="text-blue-600 text-sm font-medium"
+                  className="text-slate-700 hover:text-slate-900 text-sm font-medium"
                 >
                   編集
                 </button>
@@ -271,7 +271,7 @@ export default function TemplatesPage() {
                       <button
                         onClick={handleSave}
                         disabled={saving}
-                        className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
+                        className="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-sm hover:bg-slate-800 disabled:opacity-50"
                       >
                         {saving ? "保存中..." : "保存"}
                       </button>
@@ -305,7 +305,7 @@ export default function TemplatesPage() {
                           key={v.key}
                           type="button"
                           onClick={() => insertVariable("edit", v.key)}
-                          className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-blue-100 border border-slate-200 rounded"
+                          className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded"
                           title={`{{${v.key}}}`}
                         >
                           + {v.label}
@@ -320,13 +320,13 @@ export default function TemplatesPage() {
                   <div className="flex gap-2 mb-3">
                     <button
                       onClick={() => setPreviewMode(false)}
-                      className={`px-3 py-1 text-xs rounded-lg ${!previewMode ? "bg-blue-600 text-white" : "border border-slate-300 hover:bg-slate-50"}`}
+                      className={`px-3 py-1 text-xs rounded-lg ${!previewMode ? "bg-slate-900 text-white" : "border border-slate-300 hover:bg-slate-50"}`}
                     >
                       テンプレート
                     </button>
                     <button
                       onClick={() => setPreviewMode(true)}
-                      className={`px-3 py-1 text-xs rounded-lg ${previewMode ? "bg-blue-600 text-white" : "border border-slate-300 hover:bg-slate-50"}`}
+                      className={`px-3 py-1 text-xs rounded-lg ${previewMode ? "bg-slate-900 text-white" : "border border-slate-300 hover:bg-slate-50"}`}
                     >
                       変数プレビュー
                     </button>
@@ -431,7 +431,7 @@ export default function TemplatesPage() {
                       key={v.key}
                       type="button"
                       onClick={() => insertVariable("new", v.key)}
-                      className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-blue-100 border border-slate-200 rounded"
+                      className="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded"
                       title={`{{${v.key}}}`}
                     >
                       + {v.label}
@@ -453,7 +453,7 @@ export default function TemplatesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
                 >
                   作成
                 </button>

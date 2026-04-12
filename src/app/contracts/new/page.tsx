@@ -91,7 +91,7 @@ function NewContractForm() {
 
   return (
     <div className="max-w-2xl mx-auto md:mx-0">
-      <h1 className="text-xl md:text-2xl font-bold mb-4 md:mb-6">新規契約作成</h1>
+      <h1 className="text-xl md:text-2xl font-bold tracking-tight mb-4 md:mb-6">新規契約作成</h1>
 
       <form
         onSubmit={handleSubmit}
@@ -238,7 +238,7 @@ function NewContractForm() {
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50"
           >
             {loading ? "作成中..." : "契約を作成"}
           </button>

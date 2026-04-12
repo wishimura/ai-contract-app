@@ -58,7 +58,7 @@ export function RichTextEditor({
 
   const btnClass = (active: boolean) =>
     `px-2 py-1 text-sm rounded ${
-      active ? "bg-blue-600 text-white" : "bg-white hover:bg-slate-100 border border-slate-200"
+      active ? "bg-slate-900 text-white" : "bg-white hover:bg-slate-100 border border-slate-200"
     }`;
 
   return (

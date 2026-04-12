@@ -11,10 +11,10 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700",
-  ready: "bg-yellow-100 text-yellow-700",
-  sent: "bg-blue-100 text-blue-700",
-  signed: "bg-green-100 text-green-700",
+  draft: "bg-slate-100 text-slate-600 border border-slate-200",
+  ready: "bg-amber-50 text-amber-700 border border-amber-200",
+  sent: "bg-sky-50 text-sky-700 border border-sky-200",
+  signed: "bg-emerald-50 text-emerald-700 border border-emerald-200",
 };
 
 export default function Dashboard() {
@@ -62,10 +62,10 @@ export default function Dashboard() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-xl md:text-2xl font-bold">ダッシュボード</h1>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">ダッシュボード</h1>
         <Link
           href="/contracts/new"
-          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700 transition-colors"
+          className="bg-slate-900 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-slate-800 transition-colors"
         >
           + 新規契約
         </Link>
@@ -90,25 +90,28 @@ export default function Dashboard() {
 
       {/* Expiring contracts alert */}
       {expiringContracts.length > 0 && (
-        <div className="bg-amber-50 rounded-xl border border-amber-200 mb-6">
-          <div className="p-4 md:p-5 border-b border-amber-200">
-            <h2 className="text-base md:text-lg font-semibold text-amber-800">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm mb-6">
+          <div className="p-4 md:p-5 border-b border-slate-200 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-amber-500">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+            </svg>
+            <h2 className="text-base md:text-lg font-semibold">
               期限が近い契約（30日以内）
             </h2>
           </div>
-          <div className="divide-y divide-amber-100">
+          <div className="divide-y divide-slate-100">
             {expiringContracts.map((c) => (
               <Link
                 key={c.id}
                 href={`/contracts/${c.id}`}
-                className="flex items-center justify-between p-3 md:p-4 hover:bg-amber-100/50 transition-colors"
+                className="flex items-center justify-between p-3 md:p-4 hover:bg-slate-50 transition-colors"
               >
                 <div>
                   <p className="font-medium text-sm md:text-base">{c.title}</p>
                   <p className="text-xs md:text-sm text-slate-500">{c.customer_name}</p>
                 </div>
                 <div className="text-right shrink-0 ml-2">
-                  <p className="text-xs md:text-sm font-medium text-amber-700">
+                  <p className="text-xs md:text-sm font-medium text-amber-600">
                     {daysUntil(c.end_date)}
                   </p>
                   <p className="text-xs text-slate-400">

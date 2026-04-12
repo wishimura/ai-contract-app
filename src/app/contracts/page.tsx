@@ -11,10 +11,10 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700",
-  ready: "bg-yellow-100 text-yellow-700",
-  sent: "bg-blue-100 text-blue-700",
-  signed: "bg-green-100 text-green-700",
+  draft: "bg-slate-100 text-slate-600 border border-slate-200",
+  ready: "bg-amber-50 text-amber-700 border border-amber-200",
+  sent: "bg-sky-50 text-sky-700 border border-sky-200",
+  signed: "bg-emerald-50 text-emerald-700 border border-emerald-200",
 };
 
 export default function ContractsPage() {
@@ -42,17 +42,17 @@ export default function ContractsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-xl md:text-2xl font-bold">契約一覧</h1>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">契約一覧</h1>
         <div className="flex gap-2">
           <a
             href="/api/contracts/export"
-            className="border border-slate-300 px-3 py-2 text-sm rounded-lg hover:bg-slate-50 hidden sm:inline-flex items-center"
+            className="border border-slate-300 bg-white px-3 py-2 text-sm rounded-lg hover:bg-slate-50 hidden sm:inline-flex items-center"
           >
             CSV出力
           </a>
           <Link
             href="/contracts/new"
-            className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
+            className="bg-slate-900 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-slate-800"
           >
             + 新規契約
           </Link>
@@ -94,7 +94,7 @@ export default function ContractsPage() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-medium text-blue-600 truncate">{c.title}</p>
+                  <p className="font-medium text-slate-900 truncate">{c.title}</p>
                   <p className="text-sm text-slate-500 mt-0.5">{c.customer_name}</p>
                 </div>
                 <span
@@ -143,7 +143,7 @@ export default function ContractsPage() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/contracts/${c.id}`}
-                      className="font-medium text-blue-600 hover:text-blue-800"
+                      className="font-medium text-slate-900 hover:text-slate-600"
                     >
                       {c.title}
                     </Link>

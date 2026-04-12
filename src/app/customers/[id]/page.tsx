@@ -11,10 +11,10 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700",
-  ready: "bg-yellow-100 text-yellow-700",
-  sent: "bg-blue-100 text-blue-700",
-  signed: "bg-green-100 text-green-700",
+  draft: "bg-slate-100 text-slate-600 border border-slate-200",
+  ready: "bg-amber-50 text-amber-700 border border-amber-200",
+  sent: "bg-sky-50 text-sky-700 border border-sky-200",
+  signed: "bg-emerald-50 text-emerald-700 border border-emerald-200",
 };
 
 export default function CustomerDetailPage({
@@ -48,7 +48,7 @@ export default function CustomerDetailPage({
     return (
       <div className="text-center py-12">
         <p className="text-red-600 mb-4">顧客が見つかりません</p>
-        <Link href="/customers" className="text-blue-600 hover:text-blue-800">
+        <Link href="/customers" className="text-slate-700 hover:text-slate-900 underline">
           ← 顧客一覧に戻る
         </Link>
       </div>
@@ -62,17 +62,17 @@ export default function CustomerDetailPage({
 
   return (
     <div>
-      <Link href="/customers" className="text-sm text-blue-600 hover:text-blue-800 mb-1 inline-block">
+      <Link href="/customers" className="text-sm text-slate-500 hover:text-slate-900 mb-1 inline-block">
         ← 顧客一覧に戻る
       </Link>
       <div className="flex items-start justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold">{customer.name}</h1>
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight">{customer.name}</h1>
           <span
             className={`inline-block mt-1 px-2 py-0.5 rounded text-xs ${
               customer.customer_type === "corporate"
-                ? "bg-blue-100 text-blue-700"
-                : "bg-purple-100 text-purple-700"
+                ? "bg-slate-100 text-slate-700 border border-slate-200"
+                : "bg-indigo-50 text-indigo-700 border border-indigo-200"
             }`}
           >
             {customer.customer_type === "corporate" ? "法人" : "個人"}
@@ -80,7 +80,7 @@ export default function CustomerDetailPage({
         </div>
         <Link
           href={`/contracts/new?customer_id=${id}`}
-          className="bg-blue-600 text-white px-3 py-2 text-sm rounded-lg hover:bg-blue-700 shrink-0"
+          className="bg-slate-900 text-white px-3 py-2 text-sm rounded-lg hover:bg-slate-800 shrink-0"
         >
           + 契約作成
         </Link>
@@ -135,7 +135,7 @@ export default function CustomerDetailPage({
                 className="flex items-center justify-between p-3 md:p-4 hover:bg-slate-50 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="font-medium text-sm md:text-base text-blue-600 truncate">
+                  <p className="font-medium text-sm md:text-base text-slate-900 truncate">
                     {c.title}
                   </p>
                   <div className="flex gap-3 mt-1 text-xs text-slate-500">

@@ -90,14 +90,14 @@ export default function CustomersPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-xl md:text-2xl font-bold">顧客管理</h1>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">顧客管理</h1>
         <button
           onClick={() => {
             setShowForm(true);
             setEditingId(null);
             setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate", representative: "" });
           }}
-          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
+          className="bg-slate-900 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-slate-800"
         >
           + 顧客追加
         </button>
@@ -189,7 +189,7 @@ export default function CustomersPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50"
                 >
                   {saving ? "保存中..." : editingId ? "更新" : "作成"}
                 </button>
@@ -207,19 +207,19 @@ export default function CustomersPage() {
           customers.map((c) => (
             <div key={c.id} className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
               <div className="flex items-start justify-between">
-                <Link href={`/customers/${c.id}`} className="hover:text-blue-600">
+                <Link href={`/customers/${c.id}`} className="hover:text-slate-600">
                   <p className="font-medium">{c.name}</p>
                   {c.contact_person && (
                     <p className="text-sm text-slate-500 mt-0.5">{c.contact_person}</p>
                   )}
                 </Link>
-                <span className={`px-2 py-0.5 rounded text-xs shrink-0 ${c.customer_type === "corporate" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"}`}>
+                <span className={`px-2 py-0.5 rounded text-xs shrink-0 ${c.customer_type === "corporate" ? "bg-slate-100 text-slate-700 border border-slate-200" : "bg-indigo-50 text-indigo-700 border border-indigo-200"}`}>
                   {c.customer_type === "corporate" ? "法人" : "個人"}
                 </span>
               </div>
               {c.email && <p className="text-sm text-slate-500 mt-2 truncate">{c.email}</p>}
               <div className="flex gap-4 mt-3 pt-3 border-t border-slate-100">
-                <button onClick={() => startEdit(c)} className="text-blue-600 text-sm font-medium">
+                <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-slate-900 text-sm font-medium">
                   編集
                 </button>
                 <button onClick={() => handleDelete(c.id)} className="text-red-600 text-sm font-medium">
@@ -254,21 +254,21 @@ export default function CustomersPage() {
               customers.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium">
-                    <Link href={`/customers/${c.id}`} className="text-blue-600 hover:text-blue-800">
+                    <Link href={`/customers/${c.id}`} className="text-slate-900 hover:text-slate-600">
                       {c.name}
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-slate-600">{c.contact_person}</td>
                   <td className="px-4 py-3 text-slate-600">{c.email}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${c.customer_type === "corporate" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${c.customer_type === "corporate" ? "bg-slate-100 text-slate-700 border border-slate-200" : "bg-indigo-50 text-indigo-700 border border-indigo-200"}`}>
                       {c.customer_type === "corporate" ? "法人" : "個人"}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => startEdit(c)}
-                      className="text-blue-600 hover:text-blue-800 text-sm mr-3"
+                      className="text-slate-700 hover:text-slate-900 text-sm mr-3"
                     >
                       編集
                     </button>

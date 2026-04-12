@@ -18,6 +18,11 @@ export async function initializeDatabase() {
     )
   `;
 
+  // Migration: add representative column (代表者役職と氏名) if not exists
+  await sql`
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS representative VARCHAR(255)
+  `;
+
   await sql`
     CREATE TABLE IF NOT EXISTS templates (
       id SERIAL PRIMARY KEY,

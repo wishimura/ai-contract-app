@@ -19,12 +19,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
   try {
     const body = await request.json();
-    const { name, contact_person, email, address, customer_type } = body;
+    const { name, contact_person, email, address, customer_type, representative } = body;
 
     const result = await sql`
       UPDATE customers
       SET name = ${name}, contact_person = ${contact_person}, email = ${email},
-          address = ${address}, customer_type = ${customer_type}, updated_at = NOW()
+          address = ${address}, customer_type = ${customer_type},
+          representative = ${representative || null}, updated_at = NOW()
       WHERE id = ${id}
       RETURNING *
     `;

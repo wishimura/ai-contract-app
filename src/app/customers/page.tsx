@@ -10,6 +10,7 @@ interface Customer {
   email: string;
   address: string;
   customer_type: string;
+  representative?: string;
 }
 
 export default function CustomersPage() {
@@ -24,6 +25,7 @@ export default function CustomersPage() {
     email: "",
     address: "",
     customer_type: "corporate",
+    representative: "",
   });
 
   const fetchCustomers = () => {
@@ -54,7 +56,7 @@ export default function CustomersPage() {
 
       setShowForm(false);
       setEditingId(null);
-      setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate" });
+      setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate", representative: "" });
       fetchCustomers();
     } finally {
       setSaving(false);
@@ -68,6 +70,7 @@ export default function CustomersPage() {
       email: c.email || "",
       address: c.address || "",
       customer_type: c.customer_type || "corporate",
+      representative: c.representative || "",
     });
     setEditingId(c.id);
     setShowForm(true);
@@ -92,7 +95,7 @@ export default function CustomersPage() {
           onClick={() => {
             setShowForm(true);
             setEditingId(null);
-            setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate" });
+            setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate", representative: "" });
           }}
           className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
         >
@@ -120,11 +123,21 @@ export default function CustomersPage() {
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">顧客名 *</label>
+                <label className="block text-sm font-medium mb-1">顧客企業名 *</label>
                 <input
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="株式会社サンプル"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">代表者役職と氏名</label>
+                <input
+                  value={form.representative}
+                  onChange={(e) => setForm({ ...form, representative: e.target.value })}
+                  placeholder="代表取締役 山田太郎"
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg"
                 />
               </div>

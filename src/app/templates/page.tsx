@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const AVAILABLE_VARIABLES = [
-  { key: "customer_name", label: "顧客名" },
+  { key: "customer_name", label: "顧客企業名" },
+  { key: "customer_representative", label: "代表者役職と氏名" },
   { key: "customer_address", label: "顧客住所" },
   { key: "company_name", label: "自社名" },
   { key: "title", label: "案件名" },
@@ -67,6 +68,7 @@ export default function TemplatesPage() {
 
   const sampleVariables: Record<string, string> = {
     "{{customer_name}}": "株式会社サンプル",
+    "{{customer_representative}}": "代表取締役 山田太郎",
     "{{company_name}}": "当社",
     "{{title}}": "Webシステム開発業務委託",
     "{{amount}}": "1,000,000",

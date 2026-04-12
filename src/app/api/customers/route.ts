@@ -26,11 +26,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, contact_person, email, address, customer_type } = body;
+    const { name, contact_person, email, address, customer_type, representative } = body;
 
     const result = await sql`
-      INSERT INTO customers (name, contact_person, email, address, customer_type)
-      VALUES (${name}, ${contact_person}, ${email}, ${address}, ${customer_type || 'corporate'})
+      INSERT INTO customers (name, contact_person, email, address, customer_type, representative)
+      VALUES (${name}, ${contact_person}, ${email}, ${address}, ${customer_type || 'corporate'}, ${representative || null})
       RETURNING *
     `;
 

@@ -7,6 +7,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     // Fetch contract with customer and template
     const result = await sql`
       SELECT c.*, cu.name as customer_name, cu.address as customer_address,
+             cu.representative as customer_representative,
              t.content as template_content
       FROM contracts c
       LEFT JOIN customers cu ON c.customer_id = cu.id
@@ -41,6 +42,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
 
     let html = contract.template_content as string;
     html = html.replace(/\{\{customer_name\}\}/g, contract.customer_name || '');
+    html = html.replace(/\{\{customer_representative\}\}/g, contract.customer_representative || '');
     html = html.replace(/\{\{customer_address\}\}/g, contract.customer_address || '');
     html = html.replace(/\{\{company_name\}\}/g, '当社');
     html = html.replace(/\{\{title\}\}/g, contract.title || '');

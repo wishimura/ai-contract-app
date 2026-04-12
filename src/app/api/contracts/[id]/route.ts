@@ -32,6 +32,29 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   }
 }
 
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  try {
+    const existing = await sql`SELECT status FROM contracts WHERE id = ${id}`;
+    if (existing.length === 0) {
+      return NextResponse.json({ error: '契約が見つかりません' }, { status: 404 });
+    }
+    if (existing[0].status === 'signed') {
+      return NextResponse.json(
+        { error: '締結済みの契約は削除できません' },
+        { status: 400 }
+      );
+    }
+
+    await sql`DELETE FROM contract_history WHERE contract_id = ${id}`;
+    await sql`DELETE FROM contracts WHERE id = ${id}`;
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting contract:', error);
+    return NextResponse.json({ error: '契約の削除に失敗しました' }, { status: 500 });
+  }
+}
+
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {

@@ -90,6 +90,12 @@ export default function CustomerDetailPage({
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 mb-6">
         <h2 className="text-lg font-semibold mb-3">顧客情報</h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {customer.representative && (
+            <div>
+              <dt className="text-sm text-slate-500">代表者</dt>
+              <dd className="font-medium">{customer.representative}</dd>
+            </div>
+          )}
           {customer.contact_person && (
             <div>
               <dt className="text-sm text-slate-500">担当者</dt>

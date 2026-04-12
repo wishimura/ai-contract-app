@@ -116,6 +116,17 @@ export default function ContractDetailPage({
     }
   };
 
+  const handleDelete = async () => {
+    if (!confirm("この契約を削除しますか？（この操作は元に戻せません）")) return;
+    const res = await fetch(`/api/contracts/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      router.push("/contracts");
+    } else {
+      const data = await res.json();
+      alert(data.error || "削除に失敗しました");
+    }
+  };
+
   const openEdit = () => {
     setEditForm({
       title: contract.title || "",
@@ -235,6 +246,15 @@ export default function ContractDetailPage({
         >
           複製
         </button>
+
+        {contract.status !== "signed" && (
+          <button
+            onClick={handleDelete}
+            className="px-3 py-2 text-sm md:px-4 md:text-base border border-red-300 text-red-600 rounded-lg hover:bg-red-50"
+          >
+            削除
+          </button>
+        )}
 
         {nextStatus && (
           <button

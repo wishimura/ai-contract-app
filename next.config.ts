@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     "puppeteer-core",
     "mammoth",
   ],
+  // Ensure the chromium binary files (brotli-compressed) are included in the
+  // serverless function bundle on Vercel. Without this, @sparticuz/chromium
+  // can't find its bin directory at runtime.
+  outputFileTracingIncludes: {
+    "/api/contracts/**": [
+      "./node_modules/@sparticuz/chromium/bin/**",
+    ],
+  },
 };
 
 export default nextConfig;

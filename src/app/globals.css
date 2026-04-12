@@ -15,6 +15,49 @@ body {
   color: var(--foreground);
 }
 
+/* TipTap rich text editor content styles */
+.tiptap-editor {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.tiptap-editor p {
+  margin: 0.5em 0;
+}
+.tiptap-editor h1 {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin: 1em 0 0.5em 0;
+}
+.tiptap-editor h2 {
+  font-size: 1.25em;
+  font-weight: bold;
+  margin: 1em 0 0.5em 0;
+}
+.tiptap-editor h3 {
+  font-size: 1.1em;
+  font-weight: bold;
+  margin: 0.8em 0 0.4em 0;
+}
+.tiptap-editor ul {
+  list-style-type: disc;
+  padding-left: 2em;
+  margin: 0.5em 0;
+}
+.tiptap-editor ol {
+  list-style-type: decimal;
+  padding-left: 2em;
+  margin: 0.5em 0;
+}
+.tiptap-editor li {
+  margin: 0.2em 0;
+}
+.tiptap-editor strong {
+  font-weight: bold;
+}
+.tiptap-editor em {
+  font-style: italic;
+}
+
 /* iPhone safe area for bottom nav */
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);

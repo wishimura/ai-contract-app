@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { RichTextEditor, useRichTextEditor } from "@/components/RichTextEditor";
 
 const AVAILABLE_VARIABLES = [
   { key: "customer_name", label: "顧客企業名" },
@@ -37,33 +38,19 @@ export default function TemplatesPage() {
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
-  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
-  const newTextareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const insertVariable = (
-    target: "edit" | "new",
-    variableKey: string
-  ) => {
+  const editEditor = useRichTextEditor(editForm.content, (html) =>
+    setEditForm((prev) => ({ ...prev, content: html }))
+  );
+  const newEditor = useRichTextEditor(newForm.content, (html) =>
+    setNewForm((prev) => ({ ...prev, content: html }))
+  );
+
+  const insertVariable = (target: "edit" | "new", variableKey: string) => {
     const tag = `{{${variableKey}}}`;
-    const textarea = target === "edit" ? editTextareaRef.current : newTextareaRef.current;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const current = target === "edit" ? editForm.content : newForm.content;
-    const newContent = current.slice(0, start) + tag + current.slice(end);
-
-    if (target === "edit") {
-      setEditForm({ ...editForm, content: newContent });
-    } else {
-      setNewForm({ ...newForm, content: newContent });
-    }
-
-    // Restore focus and cursor position after React re-renders
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + tag.length, start + tag.length);
-    }, 0);
+    const editor = target === "edit" ? editEditor : newEditor;
+    if (!editor) return;
+    editor.chain().focus().insertContent(tag).run();
   };
 
   const sampleVariables: Record<string, string> = {
@@ -326,13 +313,7 @@ export default function TemplatesPage() {
                       ))}
                     </div>
                   </div>
-                  <textarea
-                    ref={editTextareaRef}
-                    value={editForm.content}
-                    onChange={(e) => setEditForm({ ...editForm, content: e.target.value })}
-                    rows={20}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
-                  />
+                  <RichTextEditor editor={editEditor} />
                 </>
               ) : (
                 <>
@@ -439,7 +420,7 @@ export default function TemplatesPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">
-                  テンプレートHTML *
+                  テンプレート本文 *
                 </label>
                 <p className="text-xs text-slate-500 mb-1">
                   変数を挿入（カーソル位置に）:
@@ -457,14 +438,7 @@ export default function TemplatesPage() {
                     </button>
                   ))}
                 </div>
-                <textarea
-                  ref={newTextareaRef}
-                  required
-                  value={newForm.content}
-                  onChange={(e) => setNewForm({ ...newForm, content: e.target.value })}
-                  rows={15}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
-                />
+                <RichTextEditor editor={newEditor} />
               </div>
               <div className="flex gap-3 justify-end">
                 <button

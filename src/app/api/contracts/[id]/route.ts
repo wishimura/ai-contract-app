@@ -38,7 +38,6 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const body = await request.json();
     const { title, amount, start_date, end_date, payment_terms, notes, status, generated_html } = body;
 
-    const updates: string[] = [];
     const result = await sql`
       UPDATE contracts
       SET title = COALESCE(${title}, title),
@@ -70,9 +69,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         INSERT INTO contract_history (contract_id, action, details)
         VALUES (${id}, 'status_changed', ${`ステータスを「${statusLabels[status] || status}」に変更しました`})
       `;
-    }
-
-    if (updates.length > 0) {
+    } else if (title || amount || start_date || end_date || payment_terms || notes) {
       await sql`
         INSERT INTO contract_history (contract_id, action, details)
         VALUES (${id}, 'updated', '契約内容を更新しました')

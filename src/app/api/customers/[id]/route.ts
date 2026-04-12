@@ -42,6 +42,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
+    const contracts = await sql`SELECT COUNT(*) as count FROM contracts WHERE customer_id = ${id}`;
+    if (Number(contracts[0].count) > 0) {
+      return NextResponse.json(
+        { error: 'この顧客には契約が紐づいているため削除できません' },
+        { status: 400 }
+      );
+    }
     await sql`DELETE FROM customers WHERE id = ${id}`;
     return NextResponse.json({ success: true });
   } catch (error) {

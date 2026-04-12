@@ -78,11 +78,14 @@ export default function ContractDetailPage({
   };
 
   const handleStatusChange = async (newStatus: string) => {
-    await fetch(`/api/contracts/${id}`, {
+    const res = await fetch(`/api/contracts/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
     });
+    if (!res.ok) {
+      alert("ステータスの変更に失敗しました");
+    }
     fetchContract();
   };
 
@@ -95,7 +98,12 @@ export default function ContractDetailPage({
   }
 
   if (!contract) {
-    return <div className="text-red-600">契約が見つかりません</div>;
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 mb-4">契約が見つかりません</p>
+        <Link href="/contracts" className="text-blue-600 hover:text-blue-800">← 契約一覧に戻る</Link>
+      </div>
+    );
   }
 
   const currentStatusIndex = statusFlow.indexOf(contract.status);

@@ -16,6 +16,7 @@ export default function CustomersPage() {
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     name: "",
     contact_person: "",
@@ -29,7 +30,8 @@ export default function CustomersPage() {
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data)) setCustomers(data);
-      });
+      })
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -38,19 +40,24 @@ export default function CustomersPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const url = editingId ? `/api/customers/${editingId}` : "/api/customers";
-    const method = editingId ? "PUT" : "POST";
+    setSaving(true);
+    try {
+      const url = editingId ? `/api/customers/${editingId}` : "/api/customers";
+      const method = editingId ? "PUT" : "POST";
 
-    await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+      await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
 
-    setShowForm(false);
-    setEditingId(null);
-    setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate" });
-    fetchCustomers();
+      setShowForm(false);
+      setEditingId(null);
+      setForm({ name: "", contact_person: "", email: "", address: "", customer_type: "corporate" });
+      fetchCustomers();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const startEdit = (c: Customer) => {
@@ -67,7 +74,12 @@ export default function CustomersPage() {
 
   const handleDelete = async (id: number) => {
     if (!confirm("この顧客を削除しますか？")) return;
-    await fetch(`/api/customers/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/customers/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json();
+      alert(data.error || "削除に失敗しました");
+      return;
+    }
     fetchCustomers();
   };
 
@@ -162,9 +174,10 @@ export default function CustomersPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  disabled={saving}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {editingId ? "更新" : "作成"}
+                  {saving ? "保存中..." : editingId ? "更新" : "作成"}
                 </button>
               </div>
             </form>

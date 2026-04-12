@@ -44,7 +44,7 @@ export default function Dashboard() {
       setRecentContracts(
         Array.isArray(contracts) ? contracts.slice(0, 5) : []
       );
-    });
+    }).catch(() => {});
   }, []);
 
   return (

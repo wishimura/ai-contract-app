@@ -27,8 +27,12 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     const formatDate = (dateStr: string | null) => {
       if (!dateStr) return '';
       const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '';
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
     };
+
+    const escapeHtml = (text: string) =>
+      text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     const formatAmount = (amount: number | null) => {
       if (!amount) return '';
@@ -45,7 +49,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     html = html.replace(/\{\{end_date\}\}/g, formatDate(contract.end_date));
     html = html.replace(/\{\{payment_terms\}\}/g, contract.payment_terms || '');
     html = html.replace(/\{\{contract_date\}\}/g, formatDate(new Date().toISOString()));
-    html = html.replace(/\{\{notes\}\}/g, contract.notes ? `<h2>特記事項</h2><p>${contract.notes}</p>` : '');
+    html = html.replace(/\{\{notes\}\}/g, contract.notes ? `<h2>特記事項</h2><p>${escapeHtml(contract.notes)}</p>` : '');
 
     // Save generated HTML
     await sql`

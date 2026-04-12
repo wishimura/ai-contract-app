@@ -54,7 +54,7 @@ ${textContent}
       ],
     });
 
-    const reviewText = message.content[0].type === 'text' ? message.content[0].text : '';
+    const reviewText = message.content?.[0]?.type === 'text' ? message.content[0].text : '';
 
     // Save review result
     await sql`

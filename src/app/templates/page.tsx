@@ -21,13 +21,15 @@ export default function TemplatesPage() {
   const [newForm, setNewForm] = useState({ name: "", type: "basic", content: "" });
   const [importing, setImporting] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const fetchTemplates = () => {
     fetch("/api/templates")
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data)) setTemplates(data);
-      });
+      })
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -36,17 +38,22 @@ export default function TemplatesPage() {
 
   const handleSave = async () => {
     if (!selectedTemplate) return;
-    const res = await fetch(`/api/templates/${selectedTemplate.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(editForm),
-    });
-    if (res.ok) {
-      const updated = await res.json();
-      setSelectedTemplate(updated);
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/templates/${selectedTemplate.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editForm),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setSelectedTemplate(updated);
+      }
+      setEditing(false);
+      fetchTemplates();
+    } finally {
+      setSaving(false);
     }
-    setEditing(false);
-    fetchTemplates();
   };
 
   const handleDelete = async (id: number) => {
@@ -211,9 +218,10 @@ export default function TemplatesPage() {
                     <>
                       <button
                         onClick={handleSave}
-                        className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+                        disabled={saving}
+                        className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
                       >
-                        保存
+                        {saving ? "保存中..." : "保存"}
                       </button>
                       <button
                         onClick={() => setEditing(false)}

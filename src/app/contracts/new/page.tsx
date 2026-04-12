@@ -71,6 +71,9 @@ export default function NewContractPage() {
       if (res.ok) {
         const contract = await res.json();
         router.push(`/contracts/${contract.id}`);
+      } else {
+        const data = await res.json();
+        alert(data.error || "契約の作成に失敗しました");
       }
     } finally {
       setLoading(false);
@@ -166,6 +169,7 @@ export default function NewContractPage() {
             <label className="block text-sm font-medium mb-1">金額（円）</label>
             <input
               type="number"
+              min="0"
               value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
               placeholder="1000000"

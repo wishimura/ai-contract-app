@@ -30,7 +30,8 @@ export default function ContractsPage() {
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data)) setContracts(data);
-      });
+      })
+      .catch(() => {});
   }, [statusFilter, search]);
 
   const formatAmount = (amount: number | null) => {

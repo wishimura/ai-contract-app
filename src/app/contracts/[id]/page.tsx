@@ -2,6 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const statusLabels: Record<string, string> = {
   draft: "作成中",
@@ -25,11 +26,22 @@ export default function ContractDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const router = useRouter();
   const [contract, setContract] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: "",
+    amount: "",
+    start_date: "",
+    end_date: "",
+    payment_terms: "",
+    notes: "",
+  });
+  const [saving, setSaving] = useState(false);
 
   const fetchContract = () => {
     fetch(`/api/contracts/${id}`)
@@ -37,7 +49,8 @@ export default function ContractDetailPage({
       .then((data) => {
         setContract(data);
         setLoading(false);
-      });
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -91,6 +104,51 @@ export default function ContractDetailPage({
 
   const handleDownloadPdf = () => {
     window.open(`/api/contracts/${id}/pdf`, "_blank");
+  };
+
+  const handleDuplicate = async () => {
+    const res = await fetch(`/api/contracts/${id}/duplicate`, { method: "POST" });
+    if (res.ok) {
+      const copy = await res.json();
+      router.push(`/contracts/${copy.id}`);
+    } else {
+      alert("複製に失敗しました");
+    }
+  };
+
+  const openEdit = () => {
+    setEditForm({
+      title: contract.title || "",
+      amount: contract.amount ? String(contract.amount) : "",
+      start_date: contract.start_date ? contract.start_date.split("T")[0] : "",
+      end_date: contract.end_date ? contract.end_date.split("T")[0] : "",
+      payment_terms: contract.payment_terms || "",
+      notes: contract.notes || "",
+    });
+    setShowEdit(true);
+  };
+
+  const handleEditSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/contracts/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...editForm,
+          amount: editForm.amount ? Number(editForm.amount) : null,
+        }),
+      });
+      if (res.ok) {
+        setShowEdit(false);
+        fetchContract();
+      } else {
+        alert("更新に失敗しました");
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) {
@@ -163,6 +221,20 @@ export default function ContractDetailPage({
             </button>
           </>
         )}
+
+        <button
+          onClick={openEdit}
+          className="px-3 py-2 text-sm md:px-4 md:text-base border border-slate-300 rounded-lg hover:bg-slate-50"
+        >
+          編集
+        </button>
+
+        <button
+          onClick={handleDuplicate}
+          className="px-3 py-2 text-sm md:px-4 md:text-base border border-slate-300 rounded-lg hover:bg-slate-50"
+        >
+          複製
+        </button>
 
         {nextStatus && (
           <button
@@ -254,6 +326,88 @@ export default function ContractDetailPage({
           </div>
         </div>
       </div>
+
+      {/* Edit modal */}
+      {showEdit && (
+        <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50 md:p-4">
+          <div className="bg-white rounded-t-2xl md:rounded-xl p-4 md:p-6 w-full md:max-w-lg max-h-[85vh] overflow-auto">
+            <h2 className="text-lg font-bold mb-4">契約情報を編集</h2>
+            <form onSubmit={handleEditSave} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">案件名</label>
+                <input
+                  value={editForm.title}
+                  onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">金額（円）</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={editForm.amount}
+                  onChange={(e) => setEditForm({ ...editForm, amount: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">開始日</label>
+                  <input
+                    type="date"
+                    value={editForm.start_date}
+                    onChange={(e) => setEditForm({ ...editForm, start_date: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">終了日</label>
+                  <input
+                    type="date"
+                    value={editForm.end_date}
+                    onChange={(e) => setEditForm({ ...editForm, end_date: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">支払条件</label>
+                <input
+                  value={editForm.payment_terms}
+                  onChange={(e) => setEditForm({ ...editForm, payment_terms: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">備考</label>
+                <textarea
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div className="flex gap-3 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowEdit(false)}
+                  className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50"
+                >
+                  キャンセル
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {saving ? "保存中..." : "保存"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Preview modal */}
       {showPreview && contract.generated_html && (

@@ -22,6 +22,28 @@ export default function TemplatesPage() {
   const [importing, setImporting] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
+
+  const sampleVariables: Record<string, string> = {
+    "{{customer_name}}": "株式会社サンプル",
+    "{{company_name}}": "当社",
+    "{{title}}": "Webシステム開発業務委託",
+    "{{amount}}": "1,000,000",
+    "{{start_date}}": "2025年4月1日",
+    "{{end_date}}": "2026年3月31日",
+    "{{payment_terms}}": "月末締め翌月末払い",
+    "{{contract_date}}": "2025年4月1日",
+    "{{notes}}": "<h2>特記事項</h2><p>サンプル備考テキスト</p>",
+    "{{customer_address}}": "東京都渋谷区1-2-3",
+  };
+
+  const applyPreview = (html: string) => {
+    let result = html;
+    for (const [key, value] of Object.entries(sampleVariables)) {
+      result = result.replace(new RegExp(key.replace(/[{}]/g, "\\$&"), "g"), value);
+    }
+    return result;
+  };
 
   const fetchTemplates = () => {
     fetch("/api/templates")
@@ -249,9 +271,36 @@ export default function TemplatesPage() {
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm"
                 />
               ) : (
-                <div className="border border-slate-200 rounded-lg p-4 max-h-[600px] overflow-auto">
-                  <div dangerouslySetInnerHTML={{ __html: selectedTemplate.content }} />
-                </div>
+                <>
+                  <div className="flex gap-2 mb-3">
+                    <button
+                      onClick={() => setPreviewMode(false)}
+                      className={`px-3 py-1 text-xs rounded-lg ${!previewMode ? "bg-blue-600 text-white" : "border border-slate-300 hover:bg-slate-50"}`}
+                    >
+                      テンプレート
+                    </button>
+                    <button
+                      onClick={() => setPreviewMode(true)}
+                      className={`px-3 py-1 text-xs rounded-lg ${previewMode ? "bg-blue-600 text-white" : "border border-slate-300 hover:bg-slate-50"}`}
+                    >
+                      変数プレビュー
+                    </button>
+                  </div>
+                  {previewMode && (
+                    <p className="text-xs text-slate-400 mb-2">
+                      {"{{変数}}"} にサンプル値を差し込んで表示しています
+                    </p>
+                  )}
+                  <div className="border border-slate-200 rounded-lg p-4 max-h-[600px] overflow-auto">
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: previewMode
+                          ? applyPreview(selectedTemplate.content)
+                          : selectedTemplate.content,
+                      }}
+                    />
+                  </div>
+                </>
               )}
             </div>
           ) : (

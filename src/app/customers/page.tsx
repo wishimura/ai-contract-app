@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface Customer {
   id: number;
@@ -193,12 +194,12 @@ export default function CustomersPage() {
           customers.map((c) => (
             <div key={c.id} className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
               <div className="flex items-start justify-between">
-                <div>
+                <Link href={`/customers/${c.id}`} className="hover:text-blue-600">
                   <p className="font-medium">{c.name}</p>
                   {c.contact_person && (
                     <p className="text-sm text-slate-500 mt-0.5">{c.contact_person}</p>
                   )}
-                </div>
+                </Link>
                 <span className={`px-2 py-0.5 rounded text-xs shrink-0 ${c.customer_type === "corporate" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"}`}>
                   {c.customer_type === "corporate" ? "法人" : "個人"}
                 </span>
@@ -239,7 +240,11 @@ export default function CustomersPage() {
             ) : (
               customers.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium">{c.name}</td>
+                  <td className="px-4 py-3 font-medium">
+                    <Link href={`/customers/${c.id}`} className="text-blue-600 hover:text-blue-800">
+                      {c.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3 text-slate-600">{c.contact_person}</td>
                   <td className="px-4 py-3 text-slate-600">{c.email}</td>
                   <td className="px-4 py-3">

@@ -43,12 +43,20 @@ export default function ContractsPage() {
     <div>
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-xl md:text-2xl font-bold">契約一覧</h1>
-        <Link
-          href="/contracts/new"
-          className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
-        >
-          + 新規契約
-        </Link>
+        <div className="flex gap-2">
+          <a
+            href="/api/contracts/export"
+            className="border border-slate-300 px-3 py-2 text-sm rounded-lg hover:bg-slate-50 hidden sm:inline-flex items-center"
+          >
+            CSV出力
+          </a>
+          <Link
+            href="/contracts/new"
+            className="bg-blue-600 text-white px-3 py-2 text-sm md:px-4 md:text-base rounded-lg hover:bg-blue-700"
+          >
+            + 新規契約
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}

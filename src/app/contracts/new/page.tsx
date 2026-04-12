@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface Customer {
   id: number;
@@ -15,12 +15,21 @@ interface Template {
 }
 
 export default function NewContractPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-64">読み込み中...</div>}>
+      <NewContractForm />
+    </Suspense>
+  );
+}
+
+function NewContractForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    customer_id: "",
+    customer_id: searchParams.get("customer_id") || "",
     template_id: "",
     type: "basic",
     title: "",

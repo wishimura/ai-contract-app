@@ -283,12 +283,20 @@ export default function TemplatesPage() {
                       </button>
                     </>
                   ) : (
-                    <button
-                      onClick={() => setEditing(true)}
-                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50"
-                    >
-                      編集
-                    </button>
+                    <>
+                      <a
+                        href={`/api/templates/${selectedTemplate.id}/word`}
+                        className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50"
+                      >
+                        Word出力
+                      </a>
+                      <button
+                        onClick={() => setEditing(true)}
+                        className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50"
+                      >
+                        編集
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

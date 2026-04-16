@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     "@sparticuz/chromium",
     "puppeteer-core",
     "mammoth",
+    "html-to-docx",
   ],
   // Ensure the chromium binary files (brotli-compressed) are included in the
   // serverless function bundle on Vercel. Without this, @sparticuz/chromium

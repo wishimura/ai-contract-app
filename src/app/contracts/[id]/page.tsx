@@ -106,6 +106,10 @@ export default function ContractDetailPage({
     window.open(`/api/contracts/${id}/pdf`, "_blank");
   };
 
+  const handleDownloadWord = () => {
+    window.open(`/api/contracts/${id}/word`, "_blank");
+  };
+
   const handleDuplicate = async () => {
     const res = await fetch(`/api/contracts/${id}/duplicate`, { method: "POST" });
     if (res.ok) {
@@ -229,6 +233,12 @@ export default function ContractDetailPage({
               className="px-3 py-2 text-sm md:px-4 md:text-base border border-slate-300 bg-white rounded-lg hover:bg-slate-50"
             >
               PDF出力
+            </button>
+            <button
+              onClick={handleDownloadWord}
+              className="px-3 py-2 text-sm md:px-4 md:text-base border border-slate-300 bg-white rounded-lg hover:bg-slate-50"
+            >
+              Word出力
             </button>
           </>
         )}

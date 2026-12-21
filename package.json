@@ -18,7 +18,7 @@
     "@tiptap/starter-kit": "^3.22.3",
     "html-to-docx": "^1.8.0",
     "jszip": "^3.10.1",
-    "mammoth": "^1.12.0",
+    "mammoth": "^1.12.3",
     "next": "16.2.3",
     "puppeteer-core": "^24.40.0",
     "react": "19.2.4",
